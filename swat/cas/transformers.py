@@ -398,9 +398,9 @@ def ctb2tabular(_sw_table, soptions='', connection=None):
         for idx in index:
             if idx in cdf.columns:
                 if cdf.attrs.get('ByVar1'):
-                    cdf.set_index([idx], append=True, inplace=True)
+                    cdf = cdf.set_index([idx], append=True)
                 else:
-                    cdf.set_index([idx], inplace=True)
+                    cdf = cdf.set_index([idx])
                 adjust = get_option('cas.dataset.index_adjustment')
                 if adjust != 0 and str(cdf.index.dtype).startswith('int'):
                     names = cdf.index.names

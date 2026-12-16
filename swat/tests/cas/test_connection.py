@@ -1569,6 +1569,7 @@ class TestConnectionInfo(tm.TestCase):
 
         finally:
             REST_CASConnection._connect = original_connect
+
     def test_oauth_token_request_with_tenant_id(self):
         try:
             from unittest import mock
