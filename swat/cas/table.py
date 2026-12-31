@@ -3813,7 +3813,7 @@ class CASTable(ParamManager, ActionParamManager):
         # TODO: Need groupby support once simple.correlation adds it
         tbl = self.select_dtypes(include='numeric')
         out = tbl._retrieve('simple.correlation', simple=False)['Correlation']
-        out.set_index('Variable', inplace=True)
+        out = out.set_index('Variable')
         out.index.name = None
         # Newer versions of the CAS server return extra columns
         # containing missing value information.
@@ -3983,15 +3983,15 @@ class CASTable(ParamManager, ActionParamManager):
 
         if 'NumVar' in out.columns and 'CharVar' in out.columns:
             out.fillna({'NumVar': out['CharVar']}, inplace=True)
-            out.drop('CharVar', axis=1, inplace=True)
-            out.rename(columns=dict(NumVar='top'), inplace=True)
+            out = out.drop('CharVar', axis=1)
+            out = out.rename(columns=dict(NumVar='top'))
 
         if 'NumVar' in out.columns:
-            out.rename(columns=dict(NumVar='top'), inplace=True)
+            out = out.rename(columns=dict(NumVar='top'))
         elif 'CharVar' in out.columns:
-            out.rename(columns=dict(CharVar='top'), inplace=True)
+            out = out.rename(columns=dict(CharVar='top'))
 
-        out.rename(columns=dict(Score='freq'), inplace=True)
+        out = out.rename(columns=dict(Score='freq'))
         out = out.stack().unstack('Column')
         out.columns.name = None
 
@@ -4166,9 +4166,9 @@ class CASTable(ParamManager, ActionParamManager):
             # Get remaining summary values
             summ = numtbl._summary()
             if len(summ.index.names) > 1:
-                summ.drop(['min', 'max'], level=-1, inplace=True)
+                summ = summ.drop(['min', 'max'], level=-1)
             else:
-                summ.drop(['min', 'max'], inplace=True)
+                summ = summ.drop(['min', 'max'])
 
             out = pd.concat((x for x in [topk_val, pct, summ, topk_freq]
                              if x is not None), **concat_sort)
@@ -4223,7 +4223,7 @@ class CASTable(ParamManager, ActionParamManager):
         if not groups:
             return out.loc[idx[0], columns]
 
-        out.sort_index(inplace=True)
+        out = out.sort_index()
 
         out = out.loc[idx, columns]
 
@@ -4233,7 +4233,7 @@ class CASTable(ParamManager, ActionParamManager):
         # This is done so that the row labels will come out in category-sorted order.
         tmpname = str(uuid.uuid4())
         out.index.names = groups + [tmpname]
-        out.reset_index(inplace=True)
+        out = out.reset_index()
         if pd_version >= (0, 21, 0):
             from pandas.api.types import CategoricalDtype
             out[tmpname] = out[tmpname].astype(CategoricalDtype(
@@ -4242,8 +4242,8 @@ class CASTable(ParamManager, ActionParamManager):
             out[tmpname] = out[tmpname].astype('category',
                                                categories=categories,
                                                ordered=True)
-        out.sort_values(groups + [tmpname], inplace=True)
-        out.set_index(groups + [tmpname], inplace=True)
+        out = out.sort_values(groups + [tmpname])
+        out = out.set_index(groups + [tmpname])
         out.index.names = groups + [None]
 
         return out
@@ -4380,24 +4380,21 @@ class CASTable(ParamManager, ActionParamManager):
             minmax.loc[:, 'stat'] = ['max', 'min'] * int(len(minmax) / 2)
             if 'NumVar' in minmax.columns and 'CharVar' in minmax.columns:
                 minmax.fillna({'NumVar': minmax['CharVar']}, inplace=True)
-                minmax.rename(columns=dict(NumVar='value', Column='column'),
-                              inplace=True)
+                minmax = minmax.rename(columns=dict(NumVar='value', Column='column'))
             elif 'NumVar' in minmax.columns:
-                minmax.rename(columns=dict(NumVar='value', Column='column'),
-                              inplace=True)
+                minmax = minmax.rename(columns=dict(NumVar='value', Column='column'))
             else:
-                minmax.rename(columns=dict(CharVar='value', Column='column'),
-                              inplace=True)
+                minmax = minmax.rename(columns=dict(CharVar='value', Column='column'))
             minmax = minmax.reindex(columns=groups + ['stat', 'column', 'value'])
             if skipna:
-                minmax.dropna(inplace=True)
+                minmax = minmax.dropna()
             if 'min' not in stats:
                 minmax = minmax.set_index('stat').drop('min').reset_index()
             if 'max' not in stats:
                 minmax = minmax.set_index('stat').drop('max').reset_index()
-            minmax.set_index(groups + ['stat', 'column'], inplace=True)
+            minmax = minmax.set_index(groups + ['stat', 'column'])
             if groups:
-                minmax.drop(groups, level=-1, inplace=True, errors='ignore')
+                minmax = minmax.drop(groups, level=-1, errors='ignore')
             minmax = minmax.unstack()
             minmax.index.name = None
             minmax.columns.names = [None] * len(minmax.columns.names)
@@ -4412,13 +4409,13 @@ class CASTable(ParamManager, ActionParamManager):
                       for x in out.get_tables('TopkMisc')]
             unique = pd.concat(unique)
             unique.loc[:, 'unique'] = 'unique'
-            unique.rename(columns=dict(N='value', Column='column'), inplace=True)
+            unique = unique.rename(columns=dict(N='value', Column='column'))
             unique = unique.reindex(columns=groups + ['unique', 'column', 'value'])
             if skipna:
-                unique.dropna(inplace=True)
-            unique.set_index(groups + ['unique', 'column'], inplace=True)
+                unique = unique.dropna()
+            unique = unique.set_index(groups + ['unique', 'column'])
             if groups:
-                unique.drop(groups, level=-1, inplace=True, errors='ignore')
+                unique = unique.drop(groups, level=-1, errors='ignore')
             unique = unique.unstack()
             unique.index.name = None
             unique.columns.names = [None] * len(unique.columns.names)
@@ -5313,8 +5310,8 @@ class CASTable(ParamManager, ActionParamManager):
                 for name, value in zip(groups, key):
                     item[name] = value
 
-                item = pd.concat([item[col].sort_values(ascending=True,
-                                  inplace=False).reset_index(drop=True)
+                item = pd.concat([item[col].sort_values(ascending=True)
+                                  .reset_index(drop=True)
                                   for col in inputs], axis=1)
 
                 # Add By group values in for the index as needed
@@ -5346,7 +5343,8 @@ class CASTable(ParamManager, ActionParamManager):
             elif charout is not None:
                 out = charout
 
-            out = pd.concat([out[col].sort_values(ascending=True).reset_index(drop=True)
+            out = pd.concat([out[col].sort_values(ascending=True)
+                             .reset_index(drop=True)
                              for col in inputs], axis=1)
 
         out.columns.name = None
@@ -7192,13 +7190,13 @@ class CASTable(ParamManager, ActionParamManager):
         nrows, ncols = self.shape
 
         counts = self._retrieve('simple.distinct')['Distinct']
-        counts.set_index('Column', inplace=True)
+        counts = counts.set_index('Column')
         counts['N'] = (nrows - counts['NMiss']).astype('i8')
         counts['Miss'] = counts['NMiss'] > 0
         counts = counts[['N', 'Miss']]
 
         colinfo = self._columninfo
-        colinfo.set_index('Column', inplace=True)
+        colinfo = colinfo.set_index('Column')
         colinfo = colinfo[['Type']]
         if null_counts is None or null_counts is True:
             colinfo = colinfo.join(counts)[['N', 'Miss', 'Type']]
@@ -10300,11 +10298,11 @@ class CASColumn(CASTable):
         out = pd.concat(out)
 
         if 'CharVar' in out.columns:
-            out.rename(columns=dict(CharVar=self.name), inplace=True)
+            out = out.rename(columns=dict(CharVar=self.name))
         else:
-            out.rename(columns=dict(NumVar=self.name), inplace=True)
+            out = out.rename(columns=dict(NumVar=self.name))
 
-        out.set_index(self.name, append=self.has_groupby_vars(), inplace=True)
+        out = out.set_index(self.name, append=self.has_groupby_vars())
 
         out = out['Frequency'].astype(np.int64)
         out.name = self.name
@@ -10348,8 +10346,8 @@ class CASColumn(CASTable):
             indexes = list(out.index.names)
             out.name = tmpname
             out = out.reset_index()
-            out.dropna(inplace=True)
-            out.set_index(indexes, inplace=True)
+            out = out.dropna()
+            out = out.set_index(indexes)
             out = out[tmpname]
 
         # Normalize data / groups to 1
@@ -10362,7 +10360,7 @@ class CASColumn(CASTable):
                 out = out.reset_index(level=-1)
                 out = pd.merge(out, sum, left_index=True, right_index=True, how='inner')
                 out[tmpname] = out[tmpname + '_x'] / out[tmpname + '_y']
-                out.set_index(self.name, append=True, inplace=True)
+                out = out.set_index(self.name, append=True)
                 out = out[tmpname]
             else:
                 out = out / out.sum()
@@ -10372,18 +10370,17 @@ class CASColumn(CASTable):
         indexes = list(out.index.names)
         columns = [out.name]
         out = out.to_frame()
-        out.reset_index(inplace=True)
+        out = out.reset_index()
 
         # Sort (at least by the index)
         if sort:
-            out.sort_values(indexes[:-1] + columns, inplace=True,
-                            ascending=([True] * len(indexes[:-1])) + [ascending])
+            out = out.sort_values(indexes[:-1] + columns,
+                                  ascending=([True] * len(indexes[:-1])) + [ascending])
         else:
-            out.sort_values(indexes, inplace=True,
-                            ascending=([True] * len(indexes)))
+            out = out.sort_values(indexes, ascending=([True] * len(indexes)))
 
         # Set indexes and names
-        out.set_index(indexes, inplace=True)
+        out = out.set_index(indexes)
         out = out[out.columns[0]]
         out.index.name = None
         out.name = None

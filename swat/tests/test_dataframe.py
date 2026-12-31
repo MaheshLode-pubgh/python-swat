@@ -783,9 +783,8 @@ class TestDataFrame(tm.TestCase):
         self.assertEqual(list(newout.columns),
                          ['Horsepower', '3', '4', '5', '6', '8', '10', '12'])
 
-        newout = out.apply_labels(inplace=True)
+        out = out.apply_labels()
 
-        self.assertTrue(newout is None)
         self.assertEqual(list(out.columns),
                          ['Horsepower', '3', '4', '5', '6', '8', '10', '12'])
 

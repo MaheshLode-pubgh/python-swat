@@ -146,13 +146,13 @@ def parsesoptions(soptions):
     if not soptions:
         return out
     while re.match(r'^[\w+-]+\s*=', soptions):
-        name, soptions = re.split(r'\s*=\s*', soptions, 1)
+        name, soptions = re.split(r'\s*=\s*', soptions, maxsplit=1)
         if soptions.startswith('{'):
             match = re.match(r'^\{\s*([^\}]*)\s*\}\s*(.*)$', soptions)
             value = re.split(r'\s+', match.group(1))
             soptions = match.group(2) or ''
         elif ' ' in soptions:
-            value, soptions = re.split(r'\s+', soptions, 1)
+            value, soptions = re.split(r'\s+', soptions, maxsplit=1)
         else:
             value = soptions
             soptions = ''
