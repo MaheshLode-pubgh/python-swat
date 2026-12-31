@@ -49,7 +49,7 @@ class CASMagics(Magics):
         '''
         shell = self.shell
         opts, argsl = self.parse_options(line, 'qo:', 'quiet', 'output=')
-        args = re.split(r'\s+', argsl, 1)
+        args = re.split(r'\s+', argsl, maxsplit=1)
 
         if 'q' in opts and 'quiet' not in opts:
             opts['quiet'] = opts['q']
@@ -101,7 +101,7 @@ class CASMagics(Magics):
         '''
         shell = self.shell
         opts, argsl = self.parse_options(line, 'qo:k', 'quiet', 'output=', 'keep')
-        args = re.split(r'\s+', argsl, 1)
+        args = re.split(r'\s+', argsl, maxsplit=1)
 
         if 'q' in opts and 'quiet' not in opts:
             opts['quiet'] = opts['q']

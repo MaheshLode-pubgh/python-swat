@@ -192,7 +192,7 @@ def query_authinfo(host, user=None, protocol=None, path=None):
 
         for name, value in _chunker(defs, 2):
             if name in ['host', 'machine']:
-                hostname, value = re.split(r'\s+', value, 1)
+                hostname, value = re.split(r'\s+', value, maxsplit=1)
                 out = parseparams(value)
                 out['host'] = hostname.lower()
                 if _matches(out, host=host.lower(), user=user, protocol=protocol):

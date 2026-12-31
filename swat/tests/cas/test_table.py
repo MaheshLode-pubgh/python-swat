@@ -1594,8 +1594,8 @@ class TestCASTable(tm.TestCase):
         tblqnt = tbl.quantile()
 
         # NOTE: These differ slightly from Pandas
-        dfqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], inplace=True)
-        tblqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], inplace=True)
+        dfqnt = dfqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'])
+        tblqnt = tblqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'])
 
         self.assertEqual(dfqnt.tolist(), tblqnt.tolist())
 
@@ -1604,8 +1604,8 @@ class TestCASTable(tm.TestCase):
         tblqnt = tbl.quantile([0.1, 0.5, 1])
 
         # NOTE: These differ slightly from Pandas
-        dfqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], axis=1, inplace=True)
-        tblqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], axis=1, inplace=True)
+        dfqnt = dfqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], axis=1)
+        tblqnt = tblqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], axis=1)
 
         self.assertEqual(dfqnt.to_csv(), tblqnt.to_csv())
 
@@ -1614,8 +1614,8 @@ class TestCASTable(tm.TestCase):
         tblqnt = tbl.quantile([0.1, 0.5, 1], numeric_only=True)
 
         # NOTE: These differ slightly from Pandas
-        dfqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], axis=1, inplace=True)
-        tblqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], axis=1, inplace=True)
+        dfqnt = dfqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], axis=1)
+        tblqnt = tblqnt.drop(['MSRP', 'Invoice', 'Weight', 'Cylinders'], axis=1)
 
         self.assertEqual(dfqnt.to_csv(), tblqnt.to_csv())
 
@@ -3866,7 +3866,7 @@ class TestCASTable(tm.TestCase):
         df = pd.read_csv(myFile, parse_dates=[0, 1, 2])
         df['date'] = df['date'].apply(lambda x: x.date())
         df['time'] = df['time'].apply(lambda x: x.time())
-        df.sort_values(['datetime'], inplace=True)
+        df = df.sort_values(['datetime'])
 
         from swat.cas import datamsghandlers as dmh
 
@@ -4006,7 +4006,7 @@ class TestCASTable(tm.TestCase):
         myFile = os.path.join(os.path.dirname(st.__file__), 'datasources', 'datetime.csv')
 
         df = pd.read_csv(myFile, parse_dates=[0, 1, 2])
-        df.sort_values(['datetime'], inplace=True)
+        df = df.sort_values(['datetime'])
 
         from swat.cas import datamsghandlers as dmh
 
@@ -4212,7 +4212,7 @@ class TestCASTable(tm.TestCase):
         myFile = os.path.join(os.path.dirname(st.__file__), 'datasources', 'datetime.csv')
 
         df = pd.read_csv(myFile, parse_dates=[0, 1, 2])
-        df.sort_values(['datetime'], inplace=True)
+        df = df.sort_values(['datetime'])
         df2 = df[:]
 
         from swat.cas.utils.datetime import (python2sas_date,
@@ -4659,7 +4659,7 @@ class TestCASTable(tm.TestCase):
                                       'MSRP', 'Invoice', 'EngineSize', 'Cylinders',
                                       'Horsepower', 'MPG_City', 'MPG_Highway', 'Weight',
                                       'Wheelbase', 'Length']]
-        df2.sort_values(SORT_KEYS, inplace=True)
+        df2 = df2.sort_values(SORT_KEYS)
         df2.index = range(len(df2))
 
         csv = re.sub(r'\.0(,|\n|\r)', r'\1', df.head(100).to_csv(index=False))
@@ -5225,8 +5225,7 @@ class TestCASTable(tm.TestCase):
         makeCol = tbl['Make']
         self.assertTrue(any(col in 'Make' for col in list(tbl.columns)))
         tbl.rename({'Make': 'Manufacturer'})
-        # We use inplace=True as that's what CASTable.rename is doing
-        df.rename(columns={'Make': 'Manufacturer'}, inplace=True)
+        df = df.rename(columns={'Make': 'Manufacturer'})
         # No column named "Make" and a column named "Manufacturer"
         self.assertFalse(any(col in 'Make' for col in list(tbl.columns)))
         self.assertTrue(any(col in 'Manufacturer' for col in list(tbl.columns)))
@@ -5238,7 +5237,7 @@ class TestCASTable(tm.TestCase):
         # Rename by function:
         # Column Manufacturer -> Manufacturer_0
         tbl.rename(lambda col: col + "_0")
-        df.rename(columns=lambda col: col + "_0", inplace=True)
+        df = df.rename(columns=lambda col: col + "_0")
         for col in list(tbl.columns):
             # Last two characters should be _0 for each col
             self.assertEqual(col[-2:], "_0")
@@ -5249,7 +5248,7 @@ class TestCASTable(tm.TestCase):
         originalCols = list(copy.deepcopy(tbl.columns))
         # This column doesn't exist, so it'll just ignore it
         tbl.rename({'nope': 'nuh uh'})
-        df.rename(columns={'nope': 'nuh uh'}, inplace=True)
+        df = df.rename(columns={'nope': 'nuh uh'})
         self.assertFalse(any(col in 'nope' for col in list(tbl.columns)))
         self.assertListEqual(originalCols, list(tbl.columns))
         self.assertTablesEqual(tbl, df)
@@ -5751,13 +5750,14 @@ class TestCASTable(tm.TestCase):
         self.assertEqual(list(df.columns), list(tbl.columns))
 
         if pd_version > (0, 18, 0):
-            dfcol = df.eval('MPG_Avg = (MPG_City + MPG_Highway) / 2', inplace=True)
+            dfcol = df.eval('MPG_Avg = (MPG_City + MPG_Highway) / 2')
             tblcol = tbl.eval('MPG_Avg = (MPG_City + MPG_Highway) / 2', inplace=True)
-            self.assertTrue(dfcol is None)
+            self.assertTrue(dfcol is not None)
             self.assertTrue(tblcol is None)
-            self.assertTablesEqual(df, tbl)
+            self.assertTrue(dfcol is not df)
+            self.assertTablesEqual(dfcol, tbl)
 
-            dfcol = df.eval('MPG_Avg = (MPG_City + MPG_Highway) / 2', inplace=False)
+            dfcol = df.eval('MPG_Avg = (MPG_City + MPG_Highway) / 2')
             tblcol = tbl.eval('MPG_Avg = (MPG_City + MPG_Highway) / 2', inplace=False)
             self.assertTrue(dfcol is not None)
             self.assertTrue(tblcol is not None)
